@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+# raw captures are large; commit only thumbnails under docs/img/
+out/
+*.png
+!docs/img/**/*.png
+# results: commit CSV + hardware.json only
+results/**/*.png
