@@ -13,8 +13,8 @@ import time
 
 import carla
 
-from benchmark_cameras_config import (CAMERAS, CAMS, DELTA, HEIGHT, HOST, PORT, SETTLE, TICKS, TIMEOUT,
-                                      WARMUP, WIDTH, WRITE_CSV, WRITE_LAST_IMAGE)
+from benchmark_cameras_config import (CAMERAS, CAMS, DELTA, HEIGHT, HOST, PORT, ROTATE_DEG, SETTLE, TICKS,
+                                      TIMEOUT, WARMUP, WIDTH, WRITE_CSV, WRITE_LAST_IMAGE)
 
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.getcwd(), "benchmark")
 REMOTE_CLIENT = HOST not in ("127.0.0.1", "localhost", "::1")
@@ -65,6 +65,15 @@ def instantiate_camera(bp_id, attrs):
     return cam, q
 
 
+def rotate_cameras(cams, yaw):
+    """Turn the cameras `yaw` degrees from the ego heading. set_transform takes world coordinates."""
+    base = vehicle.get_transform()
+    location = base.transform(carla.Location(mount.location.x, mount.location.y, mount.location.z))
+    rotation = carla.Rotation(base.rotation.pitch, base.rotation.yaw + yaw, base.rotation.roll)
+    for cam in cams:
+        cam.set_transform(carla.Transform(location, rotation))
+
+
 results = []
 try:
     car_bp = bp_lib.find("vehicle.tesla.model3")
@@ -96,6 +105,8 @@ try:
             img = None
             i = 0
             while i < WARMUP + TICKS:
+                if ROTATE_DEG:  # outside the timing; a new view every tick
+                    rotate_cameras(cams, ROTATE_DEG * (i + 1))
                 t0 = time.perf_counter()
                 frame = world.tick()
                 for q in queues:
