@@ -22,6 +22,9 @@ SETTLE = 40         # ticks run ONCE after spawning the car, before any camera e
 WARMUP = 10         # ticks run per configuration, with the camera, not timed
                     # (exposure, DLSS history, caches)
 TICKS = 10          # timed ticks per configuration
+ROTATE_DEG = 0.5    # camera yaw added each tick; with a static view the path tracer
+                    # (rt_lens) seems to reuse samples and looks far cheaper than it is;
+                    # 0 = static
 TIMEOUT = 180.0     # seconds waiting for an image; cameras that never deliver
                     # (e.g. an event camera in a static scene) are reported and skipped
 
